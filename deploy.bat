@@ -1,71 +1,70 @@
 @echo off
-chcp 65001 >nul
+setlocal
 cd /d "%~dp0"
+title ×÷Æ·¼¯Õ¾µã·¢²¼
+
 echo ========================================
-echo   GitHub Pages éƒ¨ç½²è„šæœ¬
-echo   ç”¨æˆ·å: linguoyan
-echo   ä»“åº“å: linguoyan_creation
-echo   ç«™ç‚¹åœ°å€: https://linguoyan.github.io/linguoyan_creation/
+echo   ×÷Æ·¼¯Õ¾µã·¢²¼
+echo   ²Ö¿â: https://github.com/linguoyan/linguoyan_creation
+echo   µØÖ·: https://linguoyan.github.io/linguoyan_creation/
 echo ========================================
-echo.
-echo æ³¨æ„ï¼šæœ¬è„šæœ¬ä¼šæŠŠå½“å‰æ–‡ä»¶å¤¹çš„å†…å®¹ç›´æ¥æ¨æˆä»“åº“æ ¹ç›®å½•
-echo       ï¼ˆindex.html å¿…é¡»åœ¨ä»“åº“æ ¹ç›®å½•ï¼Œå¦åˆ™é¡µé¢ç©ºç™½ï¼‰
 echo.
 
 where git >nul 2>nul
-if %errorlevel% neq 0 (
-    echo [é”™è¯¯] æœªæ£€æµ‹åˆ° Gitï¼Œè¯·å…ˆå®‰è£… Git for Windows
-    echo ä¸‹è½½åœ°å€: https://git-scm.com/download/win
-    pause
-    exit /b 1
-)
+if errorlevel 1 goto NOGIT
 
-if not exist ".git" (
-    echo [1/4] åˆå§‹åŒ– Git ä»“åº“...
-    git init
-    git checkout -b main
-) else (
-    echo [1/4] å·²å­˜åœ¨ Git ä»“åº“ï¼Œè·³è¿‡åˆå§‹åŒ–
-)
+if exist ".git" goto HASREPO
 
+echo [1/4] ³õÊ¼»¯ Git ²Ö¿â
+git init -b main >nul
+goto STAGE
+
+:HASREPO
+echo [1/4] ÒÑ´æÔÚ Git ²Ö¿â£¬Ìø¹ı³õÊ¼»¯
+
+:STAGE
 echo.
-echo [2/4] æ·»åŠ æ‰€æœ‰æ–‡ä»¶å¹¶æäº¤...
+echo [2/4] ÊÕ¼¯±¾´Î¸Ä¶¯
 git add -A
-git commit -m "æ›´æ–°ä½œå“é›†ç«™ç‚¹"
+git status -s
 
 echo.
-echo [3/4] é…ç½®è¿œç¨‹ä»“åº“...
-git remote remove origin 2>nul
+echo [3/4] Éú³É´æµµ
+git commit -m "¸üĞÂ×÷Æ·¼¯ÄÚÈİ"
+
+echo.
+echo [4/4] ÉÏ´«µ½ GitHub
+git remote remove origin >nul 2>nul
 git remote add origin https://github.com/linguoyan/linguoyan_creation.git
+git push -u origin main
 
-echo.
-echo [4/4] æ¨é€åˆ° GitHub...
-echo.
-echo å¦‚æœæç¤ºè¾“å…¥è´¦å·å¯†ç ï¼š
-echo   ç”¨æˆ·å: linguoyan
-echo   å¯†ç : GitHub Personal Access Tokenï¼ˆä¸æ˜¯ç™»å½•å¯†ç ï¼‰
-echo   Token ç”Ÿæˆ: https://github.com/settings/tokens
-echo.
-pause
-git push -u origin main --force-with-lease
-
-if %errorlevel% neq 0 (
-    echo.
-    echo [æç¤º] æ¨é€å¤±è´¥å¸¸è§åŸå› ï¼š
-    echo   1. Token æ— æ•ˆæˆ–æ²¡æœ‰ repo æƒé™
-    echo   2. ç½‘ç»œæ— æ³•è®¿é—® github.com
-    echo.
-    echo å¤‡ç”¨æ–¹æ¡ˆï¼šç›´æ¥æ‰§è¡Œ
-    echo   git push -u origin main
-    echo è‹¥æç¤ºè¢«æ‹’ç»ï¼Œæ”¹ä¸º
-    echo   git push -u origin main --force
-)
+if errorlevel 1 goto PUSHFAIL
 
 echo.
 echo ========================================
-echo   æ¨é€å®Œæˆ
-echo   ç«™ç‚¹åœ°å€: https://linguoyan.github.io/linguoyan_creation/
-echo   è‹¥ä»æ˜¯æ—§é¡µé¢ï¼Œå»ä»“åº“ Settings -^> Pages ç¡®è®¤
-echo   Source ä¸º Deploy from a branch, åˆ†æ”¯ main, ç›®å½• / (root)
+echo   ·¢²¼³É¹¦
+echo   1-2 ·ÖÖÓºó´ò¿ª:
+echo   https://linguoyan.github.io/linguoyan_creation/
+echo   ä¯ÀÀÆ÷Àï°´ Ctrl + F5 Ç¿ÖÆË¢ĞÂ
 echo ========================================
+echo.
 pause
+exit /b 0
+
+:NOGIT
+echo [´íÎó] Ã»ÓĞ¼ì²âµ½ Git
+echo ÇëÏÈ°²×°: https://git-scm.com/download/win
+echo.
+pause
+exit /b 1
+
+:PUSHFAIL
+echo.
+echo [ÉÏ´«Ê§°Ü] ³£¼ûÔ­Òò:
+echo   1. ĞèÒªµÇÂ¼: ÓÃ»§Ãû linguoyan, ÃÜÂëÌî Personal Access Token
+echo      Token Éú³É: https://github.com/settings/tokens
+echo   2. ÍøÂçÁ¬²»ÉÏ github.com
+echo   3. Ô¶³ÌÓĞĞÂÌá½»: ÏÈÖ´ĞĞ git pull --rebase origin main ÔÙÖØÊÔ
+echo.
+pause
+exit /b 1

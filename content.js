@@ -25,6 +25,7 @@ const portfolio = {
     { category: "automation", number: "06", title: "B 站视频下载小工具", description: "输入关键词搜索 B 站视频，按播放量排序筛选高质量结果，自动解析视频地址并逐个下载保存到本地。", tags: ["DrissionPage", "视频下载", "自动化"], link: "Portfolio/code.html?f=新作品集/视频下载小工具/视频下载小工具.py", accent: "pink", bgImage: "Portfolio/bgimgs/cover-06.jpg" },
     { category: "crawler", number: "07", title: "豆瓣电影 Top250 数据爬取", description: "使用 requests 配合 lxml 解析，多线程抓取豆瓣 Top250 的电影名、导演、评分与经典名句，输出结构化 CSV。", tags: ["requests", "lxml", "多线程"], link: "Portfolio/code.html?f=新作品集/豆瓣电影Top250数据爬取/豆瓣电影Top250数据爬取.py", accent: "blue", bgImage: "Portfolio/bgimgs/cover-07.jpg" },
     { category: "crawler", number: "08", title: "闲鱼商品数据爬取", description: "监听闲鱼搜索接口返回的 JSON 数据，用 jsonpath 提取商品地区、价格与标题，按关键词导出 CSV 便于比价分析。", tags: ["DrissionPage", "jsonpath", "接口监听"], link: "Portfolio/code.html?f=新作品集/闲鱼商品数据爬取/sign_DrissionPage.py", accent: "cyan", bgImage: "Portfolio/bgimgs/cover-08.jpg" },
-    { category: "creative", number: "09", title: "我喜欢你", description: "我心中最完美的女神", tags: ["beautiful", "lovely", "pretty"], link: "Portfolio/love-confession.html", accent: "coral", bgImage: "Portfolio/bgimgs/xBrhui.jpg" }
+    { category: "creative", number: "09", title: "我喜欢你", description: "我心中最完美的女神", tags: ["beautiful", "lovely", "pretty"], link: "Portfolio/love-confession.html", accent: "coral", bgImage: "Portfolio/bgimgs/xBrhui.jpg" },
+    { category: "crawler", number: "10", title: "抖音短视频爬取小工具", description: "无需登录，复制抖音视频详情页的地址，即可获取视频。", tags: ["requests", "DrissionPage", "视频下载"], link: "Portfolio/code.html?f=新作品集/抖音视频下载/抖音单视频下载小工具.py", accent: "purple", bgImage: "Portfolio/bgimgs/cover-10.jpg" }
   ]
 };
