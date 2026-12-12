@@ -44,6 +44,22 @@
       .cp-btn-ghost { background: transparent; color: var(--cyan); }
       .cp-btn-ghost:hover { background: var(--cyan-ghost); opacity: 1; }
       .cp-btn.done { background: #1a7f5a; border-color: #1a7f5a; }
+      .cp-btn-report { background: #fff; color: var(--cyan); border-color: var(--cyan); }
+
+      .cp-tabs {
+        display: flex; flex-wrap: wrap; gap: 8px;
+        padding: 10px clamp(16px, 4vw, 40px);
+        border-bottom: 1px solid var(--border-subtle);
+        background: rgba(255, 255, 255, 0.7);
+      }
+      .cp-tab {
+        font-family: var(--font-mono); font-size: 12px;
+        padding: 5px 12px; border-radius: 999px; cursor: pointer;
+        border: 1px solid var(--border); background: #fff; color: var(--text-dim);
+        transition: border-color .18s, color .18s, background .18s;
+      }
+      .cp-tab:hover { border-color: var(--cyan-light); color: var(--cyan); }
+      .cp-tab.active { background: var(--cyan-ghost); border-color: var(--cyan); color: var(--cyan); font-weight: 500; }
 
       .cp-main { padding: clamp(16px, 3vw, 32px) clamp(16px, 4vw, 40px); }
       .cp-status {
@@ -103,10 +119,13 @@
       <a class="cp-back" href="../index.html#work">← 返回作品集</a>
       <div class="cp-crumb" id="crumb"></div>
       <div class="cp-actions">
-        <button class="cp-btn" id="copy" type="button" disabled>复制代码</button>
+        <a class="cp-btn cp-btn-report" id="report" href="#" target="_blank" rel="noreferrer" hidden>查看运行结果</a>
+        <button class="cp-btn cp-btn-ghost" id="copy" type="button" disabled>复制代码</button>
         <a class="cp-btn cp-btn-ghost" id="download" href="#" download>下载源文件</a>
       </div>
     </header>
+
+    <div class="cp-tabs" id="tabs" hidden></div>
 
     <main class="cp-main">
       <div class="cp-status" id="status">正在加载源码…</div>
@@ -188,10 +207,42 @@
         var parts = raw.split("/").filter(Boolean);
         var encoded = parts.map(encodeURIComponent).join("/");
         var name = parts[parts.length - 1] || "源码";
+        var dirParts = parts.slice(0, -1);
+        var dirPath = dirParts.length ? dirParts.map(encodeURIComponent).join("/") + "/" : "";
 
         document.title = name + " · 源码预览";
         dlBtn.href = encoded;
         dlBtn.setAttribute("download", name);
+
+        // 同项目多文件切换（?list=文件1,文件2,...）
+        var siblings = (params.get("list") || "")
+          .split(",")
+          .map(function (s) { return s.trim(); })
+          .filter(Boolean);
+        if (siblings.length > 1) {
+          var tabs = document.getElementById("tabs");
+          tabs.hidden = false;
+          siblings.forEach(function (file) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cp-tab" + (file === name ? " active" : "");
+            btn.textContent = file;
+            btn.addEventListener("click", function () {
+              var q = new URLSearchParams(location.search);
+              q.set("f", dirParts.concat([file]).join("/"));
+              location.search = q.toString();
+            });
+            tabs.appendChild(btn);
+          });
+        }
+
+        // 运行结果入口（?r=报告文件名，与当前文件同目录）
+        var report = params.get("r") || "";
+        if (report && report.indexOf("..") === -1 && report.indexOf("/") === -1) {
+          var reportEl = document.getElementById("report");
+          reportEl.href = dirPath + encodeURIComponent(report);
+          reportEl.hidden = false;
+        }
 
         crumb.innerHTML = "";
         parts.slice(0, -1).forEach(function (p) {
