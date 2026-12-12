@@ -642,6 +642,15 @@ h2 {
   transition: color 0.2s;
 }
 .project-bottom a:hover { color: var(--cyan); }
+.project-links { display: flex; align-items: center; gap: 14px; flex: none; }
+.project-bottom a.link-ghost { color: var(--muted); position: relative; padding-left: 13px; }
+.project-bottom a.link-ghost::before {
+  content: "";
+  position: absolute; left: 0; top: 50%;
+  width: 1px; height: 11px;
+  background: var(--border);
+  transform: translateY(-50%);
+}
 
 /* ============================================================
    About

@@ -150,7 +150,7 @@ const renderProjects = (category = "all") => {
       <div class="card-thumb thumb-${project.accent}"${project.bgImage ? ` style="background-image:url('${project.bgImage}')"` : ""}></div>
       <div class="project-top"><span class="project-number">${project.number}</span><span class="project-category">${labels[project.category]}</span></div>
       <div class="project-body"><h3>${project.title}</h3><p>${project.description}</p></div>
-      <div class="project-bottom"><div class="tags">${project.tags.map((tag) => `<span>${tag}</span>`).join("")}</div><a href="${project.link}" target="_blank" rel="noreferrer">查看项目</a></div>
+      <div class="project-bottom"><div class="tags">${project.tags.map((tag) => `<span>${tag}</span>`).join("")}</div><div class="project-links"><a href="${project.link}" target="_blank" rel="noreferrer">查看项目</a>${project.reportLink ? `<a class="link-ghost" href="${project.reportLink}" target="_blank" rel="noreferrer">${project.reportLabel || "运行结果"}</a>` : ""}</div></div>
     </article>`).join("");
 
   // 新卡片挂载入场动画
