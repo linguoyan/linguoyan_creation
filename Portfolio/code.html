@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="作品源码预览" />
+    <title>源码预览</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      .cp-body { min-height: 100vh; padding-bottom: 40px; }
+      .cp-bar {
+        position: sticky; top: 0; z-index: 10;
+        display: flex; align-items: center; gap: 16px;
+        padding: 14px clamp(16px, 4vw, 40px);
+        background: rgba(255, 255, 255, 0.86);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .cp-back {
+        flex: none;
+        font-size: 13px; color: var(--cyan); text-decoration: none;
+        padding: 6px 10px; border-radius: var(--radius-sm);
+        border: 1px solid transparent; transition: background .18s, border-color .18s;
+      }
+      .cp-back:hover { background: var(--cyan-ghost); border-color: var(--border); }
+      .cp-crumb {
+        flex: 1 1 auto; min-width: 0;
+        font-family: var(--font-mono); font-size: 12.5px; color: var(--text-dim);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .cp-crumb b { color: var(--text); font-weight: 500; }
+      .cp-actions { flex: none; display: flex; gap: 8px; }
+      .cp-btn {
+        font-family: var(--font-sans); font-size: 12.5px; font-weight: 500;
+        padding: 7px 14px; border-radius: 999px; cursor: pointer;
+        border: 1px solid var(--cyan); background: var(--cyan); color: #fff;
+        text-decoration: none; transition: opacity .18s, background .18s, color .18s;
+        line-height: 1.4;
+      }
+      .cp-btn:hover { opacity: .86; }
+      .cp-btn-ghost { background: transparent; color: var(--cyan); }
+      .cp-btn-ghost:hover { background: var(--cyan-ghost); opacity: 1; }
+      .cp-btn.done { background: #1a7f5a; border-color: #1a7f5a; }
+
+      .cp-main { padding: clamp(16px, 3vw, 32px) clamp(16px, 4vw, 40px); }
+      .cp-status {
+        margin: 48px auto; max-width: 720px; text-align: center;
+        font-size: 14px; color: var(--text-dim); line-height: 1.9;
+      }
+      .cp-status strong { display: block; font-size: 15px; color: var(--text); margin-bottom: 6px; }
+      .cp-status code {
+        font-family: var(--font-mono); font-size: 12.5px;
+        background: var(--cyan-ghost); color: var(--cyan);
+        padding: 2px 6px; border-radius: var(--radius-sm);
+      }
+
+      .cp-shell {
+        display: flex; align-items: flex-start;
+        max-height: calc(100vh - 150px);
+        overflow: auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-md);
+      }
+      .cp-gutter {
+        position: sticky; left: 0; z-index: 1; flex: none;
+        padding: 16px 10px 16px 14px;
+        text-align: right; user-select: none;
+        background: var(--surface);
+        border-right: 1px solid var(--border-subtle);
+        font-family: var(--font-mono); font-size: 13px; line-height: 1.7;
+        color: var(--muted-light); white-space: pre;
+      }
+      .cp-code {
+        margin: 0; padding: 16px 20px; flex: 1 1 auto;
+        font-family: var(--font-mono); font-size: 13px; line-height: 1.7;
+        color: var(--text); tab-size: 4; -moz-tab-size: 4;
+        white-space: pre; overflow: visible;
+      }
+      .cp-code code { font-family: inherit; font-size: inherit; }
+
+      .tok-com { color: #93a4b1; font-style: italic; }
+      .tok-str { color: #0f7d55; }
+      .tok-kw  { color: #1b6ec2; font-weight: 500; }
+      .tok-num { color: #b45309; }
+      .tok-def { color: #00809a; font-weight: 500; }
+      .tok-call{ color: #7b4bbd; }
+      .tok-dec { color: #a855f7; }
+
+      @media (max-width: 640px) {
+        .cp-crumb { display: none; }
+        .cp-shell { max-height: calc(100vh - 130px); }
+        .cp-gutter, .cp-code { font-size: 12px; }
+      }
+    </style>
+  </head>
+  <body class="cp-body">
+    <header class="cp-bar">
+      <a class="cp-back" href="../index.html#work">← 返回作品集</a>
+      <div class="cp-crumb" id="crumb"></div>
+      <div class="cp-actions">
+        <button class="cp-btn" id="copy" type="button" disabled>复制代码</button>
+        <a class="cp-btn cp-btn-ghost" id="download" href="#" download>下载源文件</a>
+      </div>
+    </header>
+
+    <main class="cp-main">
+      <div class="cp-status" id="status">正在加载源码…</div>
+      <div class="cp-shell" id="shell" hidden>
+        <div class="cp-gutter" id="gutter" aria-hidden="true"></div>
+        <pre class="cp-code"><code id="code"></code></pre>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var statusEl = document.getElementById("status");
+        var shell = document.getElementById("shell");
+        var gutter = document.getElementById("gutter");
+        var codeEl = document.getElementById("code");
+        var crumb = document.getElementById("crumb");
+        var copyBtn = document.getElementById("copy");
+        var dlBtn = document.getElementById("download");
+
+        var KEYWORDS =
+          "False|None|True|and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|nonlocal|not|or|pass|raise|return|try|while|with|yield";
+
+        var TOKEN = new RegExp(
+          "(#[^\\n]*)" +
+            "|('''[\\s\\S]*?'''|\"\"\"[\\s\\S]*?\"\"\"|'(?:\\\\.|[^'\\\\\\n])*'|\"(?:\\\\.|[^\"\\\\\\n])*\")" +
+            "|(\\b(?:" + KEYWORDS + ")\\b)" +
+            "|(\\b\\d+(?:\\.\\d+)?\\b)" +
+            "|(@[\\w.]+)" +
+            "|(\\b(?:def|class)\\s+)([A-Za-z_]\\w*)" +
+            "|\\b([A-Za-z_]\\w*)(?=\\s*\\()",
+          "g"
+        );
+
+        function esc(text) {
+          return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function highlight(source) {
+          var out = "";
+          var last = 0;
+          var m;
+          TOKEN.lastIndex = 0;
+          while ((m = TOKEN.exec(source))) {
+            out += esc(source.slice(last, m.index));
+            if (m[1]) out += '<span class="tok-com">' + esc(m[1]) + "</span>";
+            else if (m[2]) out += '<span class="tok-str">' + esc(m[2]) + "</span>";
+            else if (m[3]) out += '<span class="tok-kw">' + esc(m[3]) + "</span>";
+            else if (m[4]) out += '<span class="tok-num">' + esc(m[4]) + "</span>";
+            else if (m[5]) out += '<span class="tok-dec">' + esc(m[5]) + "</span>";
+            else if (m[6]) out += '<span class="tok-kw">' + esc(m[6]) + '</span><span class="tok-def">' + esc(m[7]) + "</span>";
+            else if (m[8]) out += '<span class="tok-call">' + esc(m[8]) + "</span>";
+            else out += esc(m[0]);
+            last = m.index + m[0].length;
+          }
+          out += esc(source.slice(last));
+          return out;
+        }
+
+        function fail(title, detail) {
+          statusEl.hidden = false;
+          shell.hidden = true;
+          statusEl.innerHTML = "";
+          var h = document.createElement("strong");
+          h.textContent = title;
+          statusEl.appendChild(h);
+          var d = document.createElement("div");
+          d.innerHTML = detail;
+          statusEl.appendChild(d);
+        }
+
+        var params = new URLSearchParams(location.search);
+        var raw = params.get("f") || "";
+
+        if (!raw || raw.indexOf("..") !== -1 || raw.charAt(0) === "/") {
+          fail("没有指定要查看的文件", "请从作品集页面点击「查看项目」进入，或者手动在地址后加上 <code>?f=路径</code>。");
+          return;
+        }
+
+        var parts = raw.split("/").filter(Boolean);
+        var encoded = parts.map(encodeURIComponent).join("/");
+        var name = parts[parts.length - 1] || "源码";
+
+        document.title = name + " · 源码预览";
+        dlBtn.href = encoded;
+        dlBtn.setAttribute("download", name);
+
+        crumb.innerHTML = "";
+        parts.slice(0, -1).forEach(function (p) {
+          var s = document.createElement("span");
+          s.textContent = p + " / ";
+          crumb.appendChild(s);
+        });
+        var b = document.createElement("b");
+        b.textContent = name;
+        crumb.appendChild(b);
+
+        fetch(encoded, { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.text();
+          })
+          .then(function (text) {
+            text = text.replace(/\r\n/g, "\n");
+            var isPy = /\.py$/i.test(name);
+            var body = isPy ? highlight(text) : esc(text);
+            var lines = text.split("\n").length;
+            var numbers = [];
+            for (var i = 1; i <= lines; i++) numbers.push(i);
+            codeEl.innerHTML = body;
+            gutter.textContent = numbers.join("\n");
+            statusEl.hidden = true;
+            shell.hidden = false;
+            copyBtn.disabled = false;
+            copyBtn.addEventListener("click", function () {
+              var done = function () {
+                copyBtn.textContent = "已复制";
+                copyBtn.classList.add("done");
+                setTimeout(function () {
+                  copyBtn.textContent = "复制代码";
+                  copyBtn.classList.remove("done");
+                }, 1600);
+              };
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done, function () {
+                  fallbackCopy(text) && done();
+                });
+              } else if (fallbackCopy(text)) {
+                done();
+              }
+            });
+          })
+          .catch(function (err) {
+            if (location.protocol === "file:") {
+              fail(
+                "本地直接双击打开时无法读取源码",
+                "浏览器禁止 <code>file://</code> 页面读取其他文件。请在该文件夹执行 <code>python -m http.server</code>，再用 <code>http://localhost:8000</code> 访问；线上站点不受影响。"
+              );
+            } else {
+              fail("源码加载失败（" + err.message + "）", "请确认文件仍在仓库里，且路径大小写与实际文件夹一致。也可以点右上角「下载源文件」。");
+            }
+          });
+
+        function fallbackCopy(text) {
+          try {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = document.execCommand("copy");
+            document.body.removeChild(ta);
+            return ok;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape") location.href = "../index.html#work";
+        });
+      })();
+    </script>
+  </body>
+</html>
